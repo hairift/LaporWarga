@@ -47,6 +47,15 @@ test("Alur tiket lintas peran pada basis data uji", async (t) => {
     assert.equal(r.status, 200);
     return r.json();
   }
+  const rusak = await layanan(
+    new Request(asal + "/api", {
+      method: "POST",
+      body: "x",
+      headers: { origin: asal, "x-laporwarga": "1", "content-length": "1" },
+    })
+  );
+  assert.equal(rusak.status, 400);
+  await kirim("", "daftar", [], 400);
   const email = randomUUID() + "@example.test";
   await kirim("", "daftar", { nama: "Dian", email, sandi }, 403, [], "https://example.test");
   const { cookie: warga } = await kirim("", "daftar", { nama: "Dian", email, sandi });

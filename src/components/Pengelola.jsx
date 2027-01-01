@@ -118,7 +118,7 @@ export function Admin(p) {
           </p>
         </div>
         <Show when={utama || regional}>
-          <a class="tombol" href="/cctv">
+          <a class="tombol sekunder" href="/cctv">
             <Cctv size={18} />
             Pantau CCTV
           </a>
@@ -155,7 +155,7 @@ export function Admin(p) {
                 <h2>{petugas().peran === "Petugas" ? "Penugasan saya" : "Antrean laporan"}</h2>
                 <p>
                   {utama || regional
-                    ? "Buka laporan untuk memeriksa isi, menugaskan petugas, atau memperbarui status."
+                    ? "Pilih laporan untuk menugaskan petugas atau mengubah status."
                     : petugas().peran === "Petugas"
                       ? "Buka tugas untuk mengirim perkembangan dan bukti penyelesaian."
                       : "Buka laporan untuk memeriksa komentar warga."}
@@ -169,7 +169,7 @@ export function Admin(p) {
                   onClick={() => ekspor(laporan())}
                 >
                   <Download size={17} />
-                  Ekspor semua (CSV)
+                  Unduh semua laporan (CSV)
                 </button>
               </Show>
             </div>

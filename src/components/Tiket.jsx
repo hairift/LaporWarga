@@ -3,7 +3,10 @@ import ChevronRight from "lucide-solid/icons/chevron-right";
 import Search from "lucide-solid/icons/search";
 import { Pilihan, tanggal } from "./Isian";
 
+export const belumSelesai = (l) => !["Selesai", "Ditolak", "Draft"].includes(l.status);
+
 const antrean = {
+  "Belum selesai": belumSelesai,
   Semua: () => true,
   Masuk: (l) => ["Dikirim", "Menunggu verifikasi", "Dibuka kembali"].includes(l.status),
   Mendesak: (l) => l.urgensi === "Tinggi" && !["Ditolak", "Selesai"].includes(l.status),
@@ -18,7 +21,7 @@ export function Tiket(p) {
   const [batas, tambah] = createSignal(8);
   const daftar = p.pengelola
     ? ["Semua", "Mendesak", "Masuk", "Diproses", "Selesai"]
-    : ["Semua", "Diproses", "Selesai", "Draf", "Disimpan"];
+    : ["Semua", "Belum selesai", "Selesai", "Draf", "Disimpan"];
   const grup = (nama) => (nama === "Disimpan" ? p.disimpan : p.laporan.filter(antrean[nama]));
   const hasil = createMemo(() =>
     grup(pilihan()).filter((l) =>
@@ -60,13 +63,13 @@ export function Tiket(p) {
           }}
         />
       </Show>
-      <Show when={p.pengelola}>
+      <Show when={p.pengelola || p.laporan.length > 8 || p.disimpan?.length > 8}>
         <div class="ak-cari">
           <Search size={18} />
           <input
             type="search"
             aria-label="Cari dalam daftar laporan"
-            placeholder="Cari tiket, lokasi, atau status"
+            placeholder="Cari judul, nomor tiket, atau lokasi"
             value={kueri()}
             onInput={(e) => {
               cari(e.currentTarget.value);
@@ -80,7 +83,7 @@ export function Tiket(p) {
         fallback={
           <p class="ak-kosong" role="status">
             {kueri()
-              ? "Tidak ada hasil. Coba kata kunci lain."
+              ? "Tidak ada hasil. Coba kata lain atau pilih Semua."
               : pilihan() === "Disimpan"
                 ? "Gunakan tombol simpan di detail laporan untuk menandainya."
                 : "Belum ada laporan dalam daftar ini."}

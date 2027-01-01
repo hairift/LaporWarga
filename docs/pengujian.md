@@ -24,3 +24,16 @@ Chromium memutar kedua animasi 1280 × 720, masing-masing 16 detik. Uji browser 
 Untuk mengulang pengujian layanan, sediakan basis data TEST_DATABASE_URL terpisah dengan nama berakhiran _uji dan DEMO_PASSWORD khusus uji. Jalankan npm test. Akun serta foto pengujian bertahan di lingkungan itu. Gunakan basis data sekali pakai dan hindari pengulangan cepat karena pembatasan masuk aktif.
 
 Uji lanjut memerlukan bucket privat, MariaDB jarak jauh, akun Vercel, sertifikat HTTPS, pengelola privasi dan perangkat yang berizin. Belum ada pengujian layanan fisik, integrasi kamera atau pemulihan bencana.
+
+## Dashboard versi 0.2.1-alpha.1
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Build Node.js 24 dan integrasi MariaDB | Lulus. Formulir rusak dan data berbentuk larik menghasilkan HTTP 400. |
+| Dashboard warga | Lulus. Dari lima laporan contoh, empat belum selesai dan satu selesai. Angka di setiap filter sesuai dengan jumlah baris yang tampil. |
+| Lebar tampilan | Lulus. Tidak ada gulir horizontal pada dashboard warga di 320, 360, 390, 425, 600, 601, 681, 768, 921, 1024, 1280 dan 1440 piksel. |
+| Navigasi sentuh | Lulus. Menu dapat dibuka dan ditutup. Filter tetap terpilih saat berpindah dari tombol desktop ke daftar pilihan ponsel. |
+| Dashboard pengelola | Lulus. Pencarian nomor tiket, kondisi tanpa hasil dan unduhan CSV diuji di lebar 360 piksel. |
+| Regresi demo | Lulus. Login kedua peran, pembatasan akses, pergantian kamera simulasi, pendaftaran dan pembatalan kegiatan serta ekspor kalender berjalan di Chromium. |
+
+Pengujian sentuh memakai emulasi Chromium. Perilaku Safari di iPhone dan Chrome pada perangkat Android fisik belum diperiksa. [Lihat tangkapan layar](galeri.md).

@@ -19,10 +19,16 @@ async function tulis(r, u, foto) {
   );
   const ukuran = Number(r.headers.get("content-length"));
   pastikan(ukuran > 0 && ukuran < 4100000, "Periksa ukuran unggahan.", 413);
-  const form = await r.formData(),
-    aksi = form.get("aksi"),
+  const form = await r.formData().catch(() => {
+    throw new Masalah("Format formulir tidak valid.");
+  });
+  const aksi = form.get("aksi"),
     d = JSON.parse(form.get("data"));
-  pastikan(typeof aksi === "string" && d && typeof d === "object");
+  pastikan(
+    typeof aksi === "string" && d && typeof d === "object" && !Array.isArray(d),
+    "Data tidak valid.",
+    400
+  );
   if (aksi === "demo") {
     pastikan(
       demoCepat() &&

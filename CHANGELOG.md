@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 0.2.1-alpha.1
+
+- Menyamakan jumlah laporan yang belum selesai dengan filter dashboard warga dan menambahkan pencarian untuk daftar panjang.
+- Memperjelas petunjuk warga, unduhan CSV pengelola dan pesan saat unggahan gagal.
+- Menolak formulir rusak dengan HTTP 400 dan mempertahankan nomor tiket saat mencoba memuat ulang detail.
+- Memisahkan galeri dan panduan instalasi dari ringkasan proyek.
+
 ## 0.2.0-alpha.1
 
 - Memusatkan demo di perumahan Cirebon, menambahkan batas lokasi, direktori fasilitas dan ilustrasi kawasan.

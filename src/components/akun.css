@@ -351,6 +351,9 @@
 .ak-agenda .ak-tautan {
   margin-top: 12px;
 }
+.ak-petunjuk {
+  font-size: 0.9rem;
+}
 .ak-mulai p {
   padding: 12px 0 20px;
 }
@@ -636,6 +639,9 @@
   .ak-penanda {
     justify-items: start;
   }
+  .ak-tiket > div:first-of-type small:last-child {
+    text-wrap: balance;
+  }
   .ak-tiket small {
     font-size: 0.76rem;
   }
@@ -650,7 +656,7 @@
     width: 100%;
   }
   .ak-warga .ak-aksi .tombol {
-    flex: 1 1 134px;
+    flex: 1 1 120px;
     padding-inline: 7px;
     font-size: 0.85rem;
   }
@@ -694,11 +700,24 @@
   .ak-saring-kecil + .ak-pilihan {
     display: none;
   }
+  .ak-pengelola .ak-kepala .ak-ubah {
+    padding-inline: 0;
+  }
+  .ak-pengelola > section .ak-kepala {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
   .ak-pengelola .ak-kepala p {
     font-size: 0.85rem;
   }
   .ak-ruang .ak-kepala h1 + p {
     margin-top: 6px;
+  }
+  .ak-warga .ak-ringkasan section:first-child > .ak-kepala {
+    gap: 0 6px;
+  }
+  .ak-warga .ak-ringkasan section:first-child > .ak-kepala a {
+    font-size: 0.81rem;
   }
   .ak-ringkasan .ak-kepala {
     gap: 10px;

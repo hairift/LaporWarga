@@ -70,17 +70,26 @@ export default function App() {
         body: form,
         headers: { "X-LaporWarga": "1" },
       });
-      const hasil = await respons.json();
-      if (!respons.ok) throw Error(hasil.pesan);
+      if (respons.status === 413) throw Error("Ukuran unggahan terlalu besar. Kurangi ukuran foto.");
+      const hasil = await respons.json().catch(() => null);
+      if (!hasil) throw Error("Respons tidak terbaca. Periksa perubahan sebelum mencoba lagi.");
+      if (!respons.ok) throw Error(hasil.pesan || "Permintaan gagal. Coba lagi.");
       if (!["keluar", "sandi", "buat"].includes(aksi)) {
-        const baru = await fetch("/api?detail=" + nomor);
-        if (baru.ok) mutate(await baru.json());
-        else location.reload();
+        try {
+          const baru = await fetch("/api?detail=" + nomor);
+          if (!baru.ok) throw Error();
+          mutate(await baru.json());
+        } catch {
+          if (!["masuk", "daftar", "demo"].includes(aksi)) location.reload();
+          return hasil;
+        }
       }
       return hasil;
     } catch (e) {
-      ubahPesan(e.message);
-      throw e;
+      const galat =
+        e instanceof TypeError ? Error("Koneksi terputus. Periksa perubahan sebelum mencoba lagi.") : e;
+      ubahPesan(galat.message);
+      throw galat;
     } finally {
       ubahSibuk(false);
     }
@@ -118,7 +127,7 @@ export default function App() {
           when={!data().gagal}
           fallback={
             <div class="lw-tunggu" role="alert">
-              Data belum dapat dimuat. <a href={jalur}>Coba lagi</a>
+              Data belum dapat dimuat. <a href={jalur + alamat.search}>Coba lagi</a>
             </div>
           }
         >

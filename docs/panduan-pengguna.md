@@ -11,7 +11,7 @@ LaporWarga tidak mengirim petugas darurat. Gunakan saluran darurat resmi di wila
 
 ## Mencoba demo Cirebon
 
-Buka **Masuk** lalu pilih **Masuk sebagai warga**. Di Ruang saya, gunakan filter untuk melihat tiket yang diproses. Pada ponsel pilih status dari menu Tampilkan laporan. Gunakan **Tandai semua dibaca** untuk membersihkan penanda notifikasi tanpa menghapus riwayat. Pilih **Keluar** di bagian atas saat selesai.
+Buka **Masuk** lalu pilih **Masuk sebagai warga**. Di **Ruang saya**, pilih **Belum selesai** untuk melihat laporan yang masih menunggu pemeriksaan atau penanganan. Pada ponsel, filter ini ada di **Tampilkan laporan**. Pilih judul laporan untuk membaca riwayat dan tanggapan. Jika daftar berisi lebih dari delapan laporan, gunakan kolom pencarian untuk menemukan nomor tiket atau lokasi. Gunakan **Tandai semua dibaca** untuk membersihkan penanda notifikasi tanpa menghapus riwayat. Pilih **Keluar** di bagian atas saat selesai.
 
 - **Lingkungan** memuat agenda, fasilitas, pengumuman dan jajak pendapat. Ikut kegiatan atau batalkan keikutsertaan, lalu unduh jadwal dalam format iCalendar. Membatalkan keikutsertaan tidak menghapus jadwal yang sudah diimpor ke kalender pribadi.
 - **Fasilitas bersama** menyediakan tautan ke peta dan tombol Laporkan masalah. Nama tempat, kategori, blok dan titik lokasi terisi otomatis. Periksa kembali sebelum mengirim.

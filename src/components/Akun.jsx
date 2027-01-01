@@ -9,7 +9,7 @@ import CalendarDays from "lucide-solid/icons/calendar-days";
 import Cctv from "lucide-solid/icons/cctv";
 import CheckCheck from "lucide-solid/icons/check-check";
 import { Isian, KataSandi, tanggal } from "./Isian";
-import { Tiket } from "./Tiket";
+import { belumSelesai, Tiket } from "./Tiket";
 import "./akun.css";
 
 import { Tayangan } from "./Pantau";
@@ -25,8 +25,8 @@ function Akses(p) {
     if (/^\/(buat|detail|warga|profil|laporan|peta|admin|cctv|lingkungan)(\?[^#]*)?$/.test(lanjut))
       ubahTujuan(lanjut);
   });
-  function lanjutkan() {
-    const pengelola = p.data.pengguna && p.data.pengguna.peran !== "Warga";
+  function lanjutkan(peranDemo) {
+    const pengelola = p.data.pengguna ? p.data.pengguna.peran !== "Warga" : peranDemo === "admin";
     const alamat = tujuan();
     if (alamat && (pengelola || alamat.split("?")[0] !== "/admin")) location.assign(alamat);
     else location.assign(pengelola ? "/admin" : "/warga");
@@ -37,7 +37,7 @@ function Akses(p) {
     beriTahu("");
     try {
       await p.kirim("demo", { peran });
-      lanjutkan();
+      lanjutkan(peran);
     } catch (galat) {
       proses("");
       beriTahu(galat.message || "Akun demo belum dapat dibuka. Coba lagi.");
@@ -308,7 +308,7 @@ function Sekitar(p) {
           )}
         </Show>
         <a class="ak-tautan" href="/lingkungan">
-          Buka ruang lingkungan
+          Lihat semua kegiatan
           <ChevronRight size={17} />
         </a>
       </section>
@@ -321,8 +321,7 @@ export function Warga(p) {
   const milik = createMemo(() => p.data.laporan.filter((l) => l.milik));
   const disimpan = createMemo(() => p.data.laporan.filter((l) => l.disimpan));
   const sekitar = createMemo(() => p.data.laporan.filter((l) => l.publik).slice(0, 3));
-  const berjalan = () =>
-    milik().filter((l) => !["Selesai", "Ditolak", "Draft"].includes(l.status)).length;
+  const berjalan = () => milik().filter(belumSelesai).length;
   return (
     <div class="ak wadah ak-ruang ak-warga">
       <div class="ak-kepala">
@@ -331,7 +330,9 @@ export function Warga(p) {
             Halo, <span>{warga().nama.split(" ")[0]}!</span>
           </h1>
           <p>
-            {berjalan() > 0 ? berjalan() + " laporan masih terbuka" : "Perumahan Cirebon"}
+            {berjalan() > 0
+              ? berjalan() + " laporan belum selesai"
+              : "Tidak ada laporan yang perlu ditindaklanjuti"}
             {p.data.demo ? " · Mode demo" : ""}
           </p>
         </div>
@@ -351,7 +352,7 @@ export function Warga(p) {
             <div class="ak-kepala">
               <h2>Laporan saya</h2>
               <a class="ak-tautan" href="/laporan">
-                Jelajahi laporan
+                Laporan sekitar
                 <ChevronRight size={17} />
               </a>
             </div>
@@ -369,6 +370,7 @@ export function Warga(p) {
                 </div>
               }
             >
+              <p class="ak-petunjuk">Pilih laporan untuk melihat riwayat dan tanggapan petugas.</p>
               <Tiket laporan={milik()} disimpan={disimpan()} />
             </Show>
           </section>
