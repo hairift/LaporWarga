@@ -1,0 +1,81 @@
+.peta-warga {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 280px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #edf3eb;
+}
+.peta-warga .bidang-warga {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  font-family: inherit;
+}
+.peta-warga .leaflet-control-attribution a {color: #005c42}
+.peta-warga .leaflet-control-zoom a {color: var(--tinta)}
+.peta-warga .leaflet-control-zoom {border-color: #1c4e3020}
+.peta-warga .leaflet-control-zoom a {width: 38px; height: 38px; line-height: 38px}
+.penanda-warga {
+  --pin: var(--hijau);
+  filter: drop-shadow(0 3px 2px #18321f42);
+}
+.penanda-warga.fasilitas {--pin: #225e9b}
+.penanda-warga.kamera {--pin: #9f491d}
+.penanda-warga::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid white;
+  border-radius: 50% 50% 0;
+  background: var(--pin);
+  transform: rotate(45deg);
+}
+.penanda-warga::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: white;
+}
+.penanda-warga.fasilitas::after {border-radius: 2px}
+.penanda-warga.kamera::after {border: 2px solid white; background: transparent; inset: 8px}
+.keterangan-peta {
+  display: grid;
+  gap: 6px;
+  color: var(--tinta);
+  max-width: min(225px, 50vw);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.keterangan-peta strong {font-size: 15px}
+.keterangan-peta span {color: #52665e}
+.keterangan-peta a {color: var(--hijau); text-decoration: underline; font-weight: 700}
+.pesan-peta, .pusat-peta {
+  position: absolute;
+  z-index: 1001;
+  background: white;
+  color: var(--tinta);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  box-shadow: 0 2px 10px #18321f25;
+}
+.pesan-peta {top: 12px; right: 12px; max-width: calc(100% - 76px)}
+.pusat-peta {left:12px; bottom:24px; font-weight:700; min-height:44px}
+.pusat-peta:hover {background:#ecf6f0}
+.peta-warga:has(.pusat-peta) .bidang-warga::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--tinta);
+  box-shadow: 0 0 0 1px white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 420;
+}

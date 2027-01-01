@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@source "./components";
+.lw-tunggu{margin:20vh auto;text-align:center;color:#103f34}
+.lw-kesalahan{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:5000;background:#842415;color:white;padding:14px 24px;border-radius:8px;width:max-content;max-width:92%;cursor:pointer}
