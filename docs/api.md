@@ -17,3 +17,17 @@ POST /api memakai multipart/form-data, Origin sesuai APP_ORIGIN dan header X-Lap
 |kelola|jenis, nama dan id saat menyunting. Fasilitas dan kamera memakai lokasi, lat, lng, wilayah_id. Kamera juga memiliki status, catatan dan publik. Pengumuman memiliki isi dan wilayah_id.|
 
 Sukses menghasilkan HTTP 200 dan objek dengan id jika tersedia. Kegagalan menghasilkan pesan, dengan 400 untuk validasi, 401 untuk sesi, 403 untuk izin, 404 untuk foto, 409 untuk konflik, 413 untuk ukuran dan 429 untuk pembatasan.
+
+## Operasi lingkungan
+
+|Aksi|Data|Akses|
+|---|---|---|
+|demo|peran bernilai warga atau admin|Demo lokal eksplisit|
+|baca|Objek kosong|Menandai seluruh notifikasi pemanggil|
+|agenda|nama, lokasi, waktu ISO 8601|Super administrator|
+|ikut|id kegiatan dan ikut berupa boolean|Pengguna masuk|
+|jajak|nama dan larik opsi|Super administrator|
+|pilih|id jajak pendapat dan pilihan mulai 0|Pengguna masuk|
+|tutup|id jajak pendapat|Super administrator|
+
+GET /api memberikan agenda mendatang, hingga 20 jajak pendapat, jumlah suara per opsi, dan pilihan pemanggil. Daftar pemilih tidak dikirim. Hanya video simulasi bernama gerbang atau taman yang dipetakan di camera_samples.

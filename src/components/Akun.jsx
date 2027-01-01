@@ -3,20 +3,46 @@ import Bell from "lucide-solid/icons/bell";
 import ChevronRight from "lucide-solid/icons/chevron-right";
 import LogOut from "lucide-solid/icons/log-out";
 import Plus from "lucide-solid/icons/plus";
-import Settings2 from "lucide-solid/icons/settings-2";
+import Users from "lucide-solid/icons/users";
+import ClipboardCheck from "lucide-solid/icons/clipboard-check";
+import CalendarDays from "lucide-solid/icons/calendar-days";
+import Cctv from "lucide-solid/icons/cctv";
+import CheckCheck from "lucide-solid/icons/check-check";
 import { Isian, KataSandi, tanggal } from "./Isian";
 import { Tiket } from "./Tiket";
 import "./akun.css";
 
-export { Admin, Kamera } from "./Pengelola";
+import { Tayangan } from "./Pantau";
+export { Admin } from "./Pengelola";
 
 function Akses(p) {
   const [tujuan, ubahTujuan] = createSignal("");
+  const [peranAktif, proses] = createSignal("");
+  const [kendala, beriTahu] = createSignal("");
+  const cepat = () => p.data.demoCepat && !p.baru;
   onMount(() => {
     const lanjut = new URLSearchParams(location.search).get("lanjut");
-    if (/^\/(buat|detail|warga|profil|laporan|peta|admin|cctv)(\?[^#]*)?$/.test(lanjut))
+    if (/^\/(buat|detail|warga|profil|laporan|peta|admin|cctv|lingkungan)(\?[^#]*)?$/.test(lanjut))
       ubahTujuan(lanjut);
   });
+  function lanjutkan() {
+    const pengelola = p.data.pengguna && p.data.pengguna.peran !== "Warga";
+    const alamat = tujuan();
+    if (alamat && (pengelola || alamat.split("?")[0] !== "/admin")) location.assign(alamat);
+    else location.assign(pengelola ? "/admin" : "/warga");
+  }
+  async function demo(peran) {
+    if (p.sibuk || peranAktif()) return;
+    proses(peran);
+    beriTahu("");
+    try {
+      await p.kirim("demo", { peran });
+      lanjutkan();
+    } catch (galat) {
+      proses("");
+      beriTahu(galat.message || "Akun demo belum dapat dibuka. Coba lagi.");
+    }
+  }
   const tautan = () =>
     (p.baru ? "/masuk" : "/daftar") + (tujuan() ? "?lanjut=" + encodeURIComponent(tujuan()) : "");
   return (
@@ -26,13 +52,46 @@ function Akses(p) {
         <p>
           {p.baru
             ? "Daftar untuk mengirim laporan dan menerima kabar dari petugas."
-            : "Pantau laporan dan tanggapan petugas di lingkunganmu."}
+            : cepat()
+              ? "Pilih peran untuk mencoba akun demo Perumahan Cirebon tanpa kata sandi."
+              : "Pantau laporan dan tanggapan petugas di lingkunganmu."}
         </p>
+        <Show when={cepat()}>
+          <div class="ak-demo">
+            <button
+              type="button"
+              class="tombol"
+              onClick={() => demo("warga")}
+              disabled={!!peranAktif() || p.sibuk}
+            >
+              <Users size={20} />
+              {peranAktif() === "warga" ? "Membuka ruang warga..." : "Masuk sebagai warga"}
+            </button>
+            <button
+              type="button"
+              class="tombol sekunder"
+              onClick={() => demo("admin")}
+              disabled={!!peranAktif() || p.sibuk}
+            >
+              <ClipboardCheck size={20} />
+              {peranAktif() === "admin" ? "Membuka ruang pengelola..." : "Masuk sebagai pengelola"}
+            </button>
+            <Show when={kendala()}>
+              <p class="ak-galat" role="alert">
+                {kendala()}
+              </p>
+            </Show>
+          </div>
+          <div class="ak-pemisah">atau masuk dengan email</div>
+        </Show>
         <Isian
           tombol={p.baru ? "Daftar" : "Masuk"}
-          sibuk={p.sibuk}
-          simpan={(nilai) => p.kirim(p.baru ? "daftar" : "masuk", nilai)}
-          selesai={() => location.assign(tujuan() || "/warga")}
+          sibuk={p.sibuk || !!peranAktif()}
+          simpan={(nilai) => {
+            beriTahu("");
+            return p.kirim(p.baru ? "daftar" : "masuk", nilai);
+          }}
+          selesai={lanjutkan}
         >
           <Show when={p.baru}>
             <label>
@@ -52,7 +111,7 @@ function Akses(p) {
         </p>
       </section>
       <div class="ak-ilustrasi" aria-hidden="true">
-        <img src="/brand/bandung.webp" alt="" />
+        <img src="/brand/cirebon.webp" alt="" />
       </div>
     </div>
   );
@@ -134,26 +193,152 @@ export function Profil(p) {
   );
 }
 
+function Kabar(p) {
+  const [semua, perluas] = createSignal(false);
+  const [pesan, beriTahu] = createSignal("");
+  const baru = createMemo(() => p.data.notifikasi.filter((n) => !n.dibaca).length);
+  async function tandai() {
+    try {
+      await p.kirim("baca", {});
+      beriTahu("Semua notifikasi sudah dibaca.");
+    } catch (galat) {
+      beriTahu(galat.message);
+    }
+  }
+  return (
+    <section class="ak-notifikasi" id="notifikasi">
+      <div class="ak-kepala">
+        <h2>
+          <Bell size={20} />
+          Notifikasi
+          <Show when={baru() > 0}>
+            <span>{baru()} baru</span>
+          </Show>
+        </h2>
+        <Show when={baru() > 0}>
+          <button type="button" class="ak-tautan" disabled={p.sibuk} onClick={tandai}>
+            <CheckCheck size={18} /> Tandai semua dibaca
+          </button>
+        </Show>
+      </div>
+      <Show when={pesan()}>
+        <small role="status">{pesan()}</small>
+      </Show>
+      <For
+        each={semua() ? p.data.notifikasi : p.data.notifikasi.slice(0, 3)}
+        fallback={
+          <p class="ak-kosong">Belum ada kabar. Perubahan status laporan akan muncul di sini.</p>
+        }
+      >
+        {(n) => (
+          <a class="ak-kabar" href={n.laporan_id ? "/detail?id=" + n.laporan_id : "/lingkungan"}>
+            <small>
+              <Show when={!n.dibaca}>
+                <b>Baru · </b>
+              </Show>
+              {tanggal(n.waktu)}
+            </small>
+            {n.isi}
+            <ChevronRight size={17} />
+          </a>
+        )}
+      </For>
+      <Show when={p.data.notifikasi.length > 3}>
+        <button
+          type="button"
+          class="ak-tautan"
+          aria-expanded={semua()}
+          onClick={() => perluas(!semua())}
+        >
+          {semua() ? "Tampilkan lebih sedikit" : "Semua notifikasi (" + p.data.notifikasi.length + ")"}
+        </button>
+      </Show>
+    </section>
+  );
+}
+
+function Sekitar(p) {
+  const agenda = createMemo(
+    () =>
+      (p.data.agenda || [])
+        .filter((a) => new Date(a.waktu).getTime() >= Date.now())
+        .sort((a, b) => new Date(a.waktu) - new Date(b.waktu))[0]
+  );
+  return (
+    <aside aria-label="Sekitar perumahan">
+      <Show
+        when={
+          p.data.demo &&
+          p.data.kamera.some((k) => k.simulasi && k.video === "gerbang" && k.status === "Online")
+        }
+      >
+        <section class="ak-gerbang">
+          <div class="ak-kepala">
+            <h2>
+              <Cctv size={20} />
+              CCTV gerbang
+            </h2>
+            <span>Simulasi</span>
+          </div>
+          <Tayangan video="gerbang" />
+          <a class="ak-tautan" href="/cctv">
+            Lihat semua kamera
+            <ChevronRight size={17} />
+          </a>
+        </section>
+      </Show>
+      <section class="ak-agenda">
+        <h2>
+          <CalendarDays size={20} />
+          Agenda warga
+        </h2>
+        <Show
+          when={agenda()}
+          fallback={<p>Belum ada kegiatan terjadwal. Lihat pengumuman dan jajak pendapat warga.</p>}
+        >
+          {(acara) => (
+            <>
+              <small>{tanggal(acara().waktu)}</small>
+              <h3>{acara().nama}</h3>
+              <p>{acara().lokasi}</p>
+              <Show when={acara().ikut}>
+                <small>Kamu sudah terdaftar.</small>
+              </Show>
+            </>
+          )}
+        </Show>
+        <a class="ak-tautan" href="/lingkungan">
+          Buka ruang lingkungan
+          <ChevronRight size={17} />
+        </a>
+      </section>
+    </aside>
+  );
+}
+
 export function Warga(p) {
   const warga = () => p.data.pengguna;
   const milik = createMemo(() => p.data.laporan.filter((l) => l.milik));
   const disimpan = createMemo(() => p.data.laporan.filter((l) => l.disimpan));
+  const sekitar = createMemo(() => p.data.laporan.filter((l) => l.publik).slice(0, 3));
+  const berjalan = () =>
+    milik().filter((l) => !["Selesai", "Ditolak", "Draft"].includes(l.status)).length;
   return (
-    <div class="ak wadah ak-ruang">
+    <div class="ak wadah ak-ruang ak-warga">
       <div class="ak-kepala">
         <div>
-          <h1>Halo, {warga().nama.split(" ")[0]}!</h1>
-          <a class="ak-tautan" href="/profil">
-            <Settings2 size={17} />
-            Pengaturan akun
-          </a>
+          <h1>
+            Halo, <span>{warga().nama.split(" ")[0]}!</span>
+          </h1>
+          <p>
+            {berjalan() > 0 ? berjalan() + " laporan masih terbuka" : "Perumahan Cirebon"}
+            {p.data.demo ? " · Mode demo" : ""}
+          </p>
         </div>
         <div class="ak-aksi">
-          <Show when={warga().peran !== "Warga"}>
-            <a class="tombol sekunder" href="/admin">
-              Ruang pengelola
-            </a>
-          </Show>
+          <a class="tombol sekunder" href={warga().peran === "Warga" ? "/lingkungan" : "/admin"}>
+            {warga().peran === "Warga" ? "Lingkungan saya" : "Ruang pengelola"}
+          </a>
           <a class="tombol" href="/buat">
             <Plus size={19} />
             Buat laporan
@@ -161,28 +346,35 @@ export function Warga(p) {
         </div>
       </div>
       <div class="ak-ringkasan">
-        <section>
-          <h2>Laporan saya{p.data.demo ? " (demo)" : ""}</h2>
-          <Tiket laporan={milik()} disimpan={disimpan()} />
-        </section>
-        <aside>
-          <h2>
-            <Bell size={21} />
-            Notifikasi
-          </h2>
-          <For
-            each={p.data.notifikasi}
-            fallback={<p class="ak-kosong">Perubahan status laporan akan muncul di sini.</p>}
-          >
-            {(pesan) => (
-              <a class="ak-kabar" href={"/detail?id=" + pesan.laporan_id}>
-                <small>{tanggal(pesan.waktu)}</small>
-                {pesan.isi}
+        <div>
+          <section>
+            <div class="ak-kepala">
+              <h2>Laporan saya</h2>
+              <a class="ak-tautan" href="/laporan">
+                Jelajahi laporan
                 <ChevronRight size={17} />
               </a>
-            )}
-          </For>
-        </aside>
+            </div>
+            <Show
+              when={milik().length || disimpan().length}
+              fallback={
+                <div class="ak-mulai">
+                  <p>
+                    Belum ada laporan pribadi. Periksa laporan sekitar sebelum mengirim laporan baru.
+                  </p>
+                  <Show when={sekitar().length}>
+                    <h3>Terbaru di sekitar</h3>
+                    <Tiket laporan={sekitar()} ringkas />
+                  </Show>
+                </div>
+              }
+            >
+              <Tiket laporan={milik()} disimpan={disimpan()} />
+            </Show>
+          </section>
+          <Kabar {...p} />
+        </div>
+        <Sekitar data={p.data} />
       </div>
     </div>
   );

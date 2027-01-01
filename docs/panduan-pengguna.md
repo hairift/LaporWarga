@@ -8,3 +8,12 @@
 6. Gunakan Simpan untuk menandai laporan. Komentar warga perlu ditinjau sebelum terbit. Buka Pengaturan akun untuk mengubah nama, mengganti sandi atau keluar.
 
 LaporWarga tidak mengirim petugas darurat. Gunakan saluran darurat resmi di wilayah Anda bila ada bahaya langsung.
+
+## Mencoba demo Cirebon
+
+Buka **Masuk** lalu pilih **Masuk sebagai warga**. Di Ruang saya, gunakan filter untuk melihat tiket yang diproses. Pada ponsel pilih status dari menu Tampilkan laporan. Gunakan **Tandai semua dibaca** untuk membersihkan penanda notifikasi tanpa menghapus riwayat. Pilih **Keluar** di bagian atas saat selesai.
+
+- **Lingkungan** memuat agenda, fasilitas, pengumuman dan jajak pendapat. Ikut kegiatan atau batalkan keikutsertaan, lalu unduh jadwal dalam format iCalendar. Membatalkan keikutsertaan tidak menghapus jadwal yang sudah diimpor ke kalender pribadi.
+- **Fasilitas bersama** menyediakan tautan ke peta dan tombol Laporkan masalah. Nama tempat, kategori, blok dan titik lokasi terisi otomatis. Periksa kembali sebelum mengirim.
+- **CCTV** memutar video gerbang atau taman selama 16 detik secara berulang. Video tanpa suara dan waktu di dalam gambar merupakan bagian dari animasi. Gunakan kontrol pemutar untuk menjeda atau memperbesar.
+- **Peta** memakai lokasi perkiraan dalam radius 500 meter untuk demo. Jika GPS berada di luar kawasan, pilih titik manual di peta. Jangan gunakan alamat rumah atau data warga asli.

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="155" height="28" role="img" aria-label="Demo Cirebon">
+<title>Demo Cirebon</title>
+<rect width="100%" height="28" rx="5" fill="#103f34"/>
+<path d="M78 0h72q5 0 5 5v18q0 5-5 5H78Z" fill="#087653"/>
+<path d="M8 15Q-2 4 8 1Q18 4 8 15Z M8 6h.1" transform="translate(9 6)" fill="none" stroke="#ffca51" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+<g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12"><text x="30" y="18">Demo</text><text x="116.5" y="18" text-anchor="middle">Cirebon</text></g>
+</svg>

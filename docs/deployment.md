@@ -6,7 +6,7 @@ Gunakan Node.js 24, npm ci, npm run build lalu npm start. Jalankan dari akar pro
 
 ## Vercel
 
-Vercel CLI lokal melaporkan akun belum masuk. Belum ada koneksi MariaDB jarak jauh atau bucket yang diberikan. Belum ada URL terverifikasi.
+Penerapan daring ditunda untuk versi demonstrasi ini. Panduan berikut ditujukan untuk pengujian mendatang. Nonaktifkan DEMO_CEPAT dan jangan sertakan konfigurasi lokal.
 
 1. Gunakan proyek terpisah untuk pengujian. Hubungkan cabang main dan pilih Node 24. Atur NITRO_PRESET=vercel dan perintah npm run build. Gunakan keluaran Build Output API Nitro.
 2. Sediakan DATABASE_URL ke database staging, DATABASE_TLS=1, APP_ORIGIN sesuai origin HTTPS persis tanpa garis miring di belakang. Jangan gunakan localhost. Batasi konkurensi koneksi sesuai kapasitas penyedia.

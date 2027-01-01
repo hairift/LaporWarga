@@ -2,7 +2,7 @@ import { Show, createEffect, createSignal, onMount, onCleanup } from "solid-js";
 import "leaflet/dist/leaflet.css";
 import "./peta.css";
 
-const bandung = [-6.9175, 107.6191];
+import { pusat, radius } from "../kawasan";
 
 function isiPenanda(titik) {
   const isi = document.createElement("div");
@@ -48,7 +48,16 @@ export function Peta(p) {
         attributionControl: false,
         maxZoom: 19,
         minZoom: 2,
-      }).setView(bandung, 13);
+      }).setView(pusat, 17);
+      if (p.batas)
+        L.circle(pusat, {
+          radius,
+          interactive: false,
+          color: "#087653",
+          weight: 2,
+          dashArray: "6 6",
+          fillOpacity: 0.035,
+        }).addTo(peta);
       L.control.zoom({ zoomInTitle: "Perbesar", zoomOutTitle: "Perkecil" }).addTo(peta);
       L.control.attribution({ prefix: false }).addTo(peta);
       L.tileLayer(import.meta.env.VITE_URL_PETA || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -94,7 +103,7 @@ export function Peta(p) {
       penanda.getElement()?.setAttribute("aria-label", nama);
     }
     const batas = lapisan.getBounds();
-    if (batas.isValid()) peta.fitBounds(batas, { padding: [36, 40], maxZoom: 16, animate: false });
+    if (batas.isValid()) peta.fitBounds(batas, { padding: [36, 40], maxZoom: 17, animate: false });
   });
 
   createEffect(() => {

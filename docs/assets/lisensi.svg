@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="171" height="28" role="img" aria-label="Lisensi Proprietari">
+<title>Lisensi Proprietari</title>
+<rect width="100%" height="28" rx="5" fill="#103f34"/>
+<path d="M78 0h88q5 0 5 5v18q0 5-5 5H78Z" fill="#087653"/>
+<path d="M3 7h10v8H3z M5 7V4a3 3 0 0 1 6 0v3 M8 10v2" transform="translate(9 6)" fill="none" stroke="#ffca51" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+<g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12"><text x="30" y="18">Lisensi</text><text x="124.5" y="18" text-anchor="middle">Proprietari</text></g>
+</svg>

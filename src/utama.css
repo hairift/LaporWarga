@@ -185,6 +185,47 @@ button:disabled {
 .lw-akun .tombol {
   padding-inline: 24px;
 }
+.lw-atas nav.lw-ruang {
+  gap: clamp(16px, 1.8vw, 30px);
+}
+.lw-sesi,
+.lw-sesi a,
+.lw-sesi button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lw-sesi a,
+.lw-sesi button {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.lw-sesi a span {
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lw-sesi button {
+  border: none;
+  background: transparent;
+  color: var(--abu);
+  font-weight: 600;
+}
+.lw-sesi button:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lw-sesi::before {
+  content: "";
+  order: 1;
+  height: 18px;
+  border-left: 1px solid var(--garis);
+}
+.lw-sesi button {
+  order: 2;
+}
 .lw-akun a:not(.tombol):hover,
 .lw-tautan:hover {
   text-decoration: underline;
@@ -404,7 +445,10 @@ button:disabled {
   border-radius: 5px;
   font-size: 0.82rem;
 }
-.lw-terbaru a strong[data-status="Terverifikasi"] {background:#e6effb;color:#255687}
+.lw-terbaru a strong[data-status="Terverifikasi"] {
+  background: #e6effb;
+  color: #255687;
+}
 .lw-terbaru a strong[data-status="Diproses"] {
   color: #805011;
   background: #fff1cf;
@@ -572,6 +616,21 @@ button:disabled {
     font-size: 1.8rem;
   }
 }
+@media (min-width: 971px) and (max-width: 1140px), (max-width: 520px) {
+  .lw-sesi a span {
+    display: none;
+  }
+  .lw-sesi a {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .lw-sesi {
+    gap: 0;
+  }
+  .lw-sesi button {
+    padding-inline: 10px 0;
+  }
+}
 @media (max-width: 970px) {
   .lw-atas .lw-baris {
     min-height: 70px;
@@ -595,6 +654,7 @@ button:disabled {
     gap: 0;
   }
   .lw-atas nav.lw-buka {
+    gap: 0;
     display: grid;
   }
   .lw-atas nav a {
@@ -716,9 +776,6 @@ button:disabled {
     font-size: 0.86rem;
     min-height: 40px;
   }
-  .lw-kelola {
-    display: none;
-  }
   .lw-aksi {
     gap: 10px;
   }
@@ -761,5 +818,41 @@ button:disabled {
   }
   .lw-stat dt {
     font-size: 0.7rem;
+  }
+}
+
+.lw-identitas,
+.lw-kredit {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.lw-identitas p {
+  margin-top: 6px;
+  font-weight: 650;
+  color: var(--hijau);
+}
+.lw-kredit {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid #cedbd3;
+  padding: 32px 0;
+}
+.lw-kredit div {
+  max-width: 760px;
+}
+.lw-kredit h2 {
+  font-weight: 750;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+.lw-kredit p {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .lw-identitas {
+    align-items: start;
+    flex-direction: column;
+    gap: 14px;
   }
 }

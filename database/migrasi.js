@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import { kolam, kueri } from "../src/server/database.js";
 const q = kueri();
 try {
-  for (const sql of (await readFile(new URL("001.sql", import.meta.url), "utf8")).split(";"))
-    if (sql.trim()) await q(sql);
+  for (const berkas of ["001.sql", "002.sql"])
+    for (const sql of (await readFile(new URL(berkas, import.meta.url), "utf8")).split(";"))
+      if (sql.trim()) await q(sql);
   const akses = {
     Warga: ["lapor"],
     Petugas: ["lapor", "tugas"],

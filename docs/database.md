@@ -1,6 +1,6 @@
 # Basis data
 
-Gunakan basis data kosong dengan utf8mb4 dan koneksi privat. Atur zona waktu server basis data ke UTC. Gunakan DATABASE_TLS=1 untuk sambungan jarak jauh dengan sertifikat tepercaya. Migrasi menjalankan database/001.sql dan menambah referensi awal dengan kunci unik. Menjalankan ulang tidak menghapus tiket. Perubahan kolom mendatang memerlukan migrasi tambahan. Cadangkan database dan bucket secara terkoordinasi sebelum migrasi.
+Gunakan basis data kosong dengan utf8mb4 dan koneksi privat. Atur zona waktu server basis data ke UTC. Gunakan DATABASE_TLS=1 untuk sambungan jarak jauh dengan sertifikat tepercaya. Migrasi menjalankan database/001.sql dan database/002.sql dan menambah referensi awal dengan kunci unik. Menjalankan ulang tidak menghapus tiket. Perubahan kolom mendatang memerlukan migrasi tambahan. Cadangkan database dan bucket secara terkoordinasi sebelum migrasi.
 
 ```mermaid
 erDiagram
@@ -30,6 +30,14 @@ erDiagram
  regions ||--o{ cctv_cameras : kamera
  cctv_cameras ||--o{ cctv_status_history : kondisi
  users o|--o{ audit_logs : aktivitas
+ users ||--o{ events : membuat
+ events ||--o{ event_participants : peserta
+ users ||--o{ event_participants : mengikuti
+ users ||--o{ polls : menerbitkan
+ polls ||--o{ poll_votes : suara
+ users ||--o{ poll_votes : memilih
+ notifications ||--o| notification_reads : dibaca
+ cctv_cameras ||--o| camera_samples : simulasi
 ```
 
 rate_limits menyimpan sidik kunci per jendela waktu tanpa relasi identitas. Satu pengguna memegang satu peran aktif. Tugas saat ini disimpan terpisah dari riwayat status. Kolom simulasi menandai kamera contoh. Akun demonstrasi dan tiket contoh hanya ditambahkan oleh npm run demo di basis data kosong.

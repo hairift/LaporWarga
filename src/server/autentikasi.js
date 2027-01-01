@@ -2,6 +2,17 @@ import { createHash, randomBytes } from "node:crypto";
 import { hash, compare } from "bcryptjs";
 import { kueri } from "./database.js";
 import { email, nama, pastikan, sandi } from "./validasi.js";
+export function demoCepat() {
+  const e = process.env;
+  return (
+    e.DEMO === "1" &&
+    e.DEMO_CEPAT === "1" &&
+    !!e.DEMO_PASSWORD &&
+    e.HOST === "127.0.0.1" &&
+    !e.VERCEL &&
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(e.APP_ORIGIN)
+  );
+}
 export const sidik = (s) => createHash("sha256").update(s).digest("hex");
 export const tokenDari = (r) =>
   sidik(r.headers.get("cookie")?.match(/(?:^|; *)lw=([a-f0-9]{64})(?:;|$)/)?.[1] || "");

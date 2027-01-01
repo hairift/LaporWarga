@@ -1,5 +1,6 @@
 import { kueri } from "./database.js";
-import { gabung } from "./autentikasi.js";
+import { kegiatan } from "./lingkungan.js";
+import { demoCepat, gabung } from "./autentikasi.js";
 import { admin, bolehBaca, bolehModerasi, publik, pengelola } from "./validasi.js";
 export const dariLaporan = " from reports l left join report_assignments a on a.laporan_id=l.id ";
 const url = (objek) => (objek?.startsWith("demo-") ? "/demo/" + objek : "/foto?id=" + objek);
@@ -64,7 +65,7 @@ where l.status in (?,?,?,?,?) or l.pengguna_id=? or (l.status<>'Draft' and (?=1 
       q("select id,nama from regions order by nama"),
       q("select * from public_facilities"),
       q(
-        "select id,nama,lokasi,lat,lng,wilayah_id,publik,simulasi,status,if(?=1 or wilayah_id=?,catatan,'') catatan from cctv_cameras where publik=1 or ?=1 or wilayah_id=?",
+        "select id,nama,lokasi,lat,lng,wilayah_id,publik,simulasi,status,(select video from camera_samples where kamera_id=cctv_cameras.id) video,if(?=1 or wilayah_id=?,catatan,'') catatan from cctv_cameras where publik=1 or ?=1 or wilayah_id=?",
         Number(semua),
         wilayah,
         Number(semua),
@@ -73,7 +74,7 @@ where l.status in (?,?,?,?,?) or l.pengguna_id=? or (l.status<>'Draft' and (?=1 
       q("select * from announcements order by id desc"),
       u
         ? q(
-            "select isi,laporan_id,waktu from notifications where pengguna_id=? order by id desc limit 100",
+            "select id,isi,laporan_id,waktu,exists(select 1 from notification_reads where notifikasi_id=notifications.id) dibaca from notifications where pengguna_id=? order by id desc limit 100",
             saya
           )
         : [],
@@ -96,6 +97,8 @@ where l.status in (?,?,?,?,?) or l.pengguna_id=? or (l.status<>'Draft' and (?=1 
         : [],
     ]);
   return {
+    ...(await kegiatan(q, saya)),
+    demoCepat: demoCepat(),
     demo: process.env.DEMO === "1",
     pengguna: u,
     laporan,

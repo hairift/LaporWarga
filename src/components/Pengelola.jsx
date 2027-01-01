@@ -90,9 +90,8 @@ export function Admin(p) {
   const utama = petugas().peran === "Super administrator";
   const regional = petugas().peran === "Administrator wilayah";
   const menu = ["Laporan"];
-  if (utama) menu.push("Pengguna", "Kategori", "Wilayah");
   if (utama || regional) menu.push("Fasilitas", "Pengumuman");
-  if (utama) menu.push("Audit");
+  if (utama) menu.push("Pengguna", "Kategori", "Wilayah", "Audit");
   const [aktif, pilih] = createSignal(menu[0]);
   const laporan = createMemo(() =>
     p.data.laporan.filter((l) => {
@@ -104,26 +103,37 @@ export function Admin(p) {
   );
 
   return (
-    <div class="ak wadah ak-ruang">
+    <div class="ak wadah ak-ruang ak-pengelola">
       <div class="ak-kepala">
         <div>
           <h1>Ruang pengelola</h1>
           <p>
+            {!utama && petugas().wilayah_id
+              ? namaWilayah(p.data, petugas().wilayah_id)
+              : "Perumahan Cirebon"}
+            {" · "}
             {petugas().peran}
-            {p.data.demo ? " · Mode demo" : ""}
-            <Show when={petugas().wilayah_id}> · {namaWilayah(p.data, petugas().wilayah_id)}</Show>
             <Show when={utama}> · {p.data.akun.length} pengguna</Show>
+            {p.data.demo ? " · Mode demo" : ""}
           </p>
         </div>
         <Show when={utama || regional}>
-          <a class="tombol sekunder" href="/cctv">
+          <a class="tombol" href="/cctv">
             <Cctv size={18} />
             Pantau CCTV
           </a>
         </Show>
       </div>
       <Show when={menu.length > 1}>
-        <Pilihan daftar={menu} label="Bagian pengelolaan" aktif={aktif()} pilih={pilih} />
+        <div class="ak-menu">
+          <Pilihan daftar={menu} label="Bagian pengelolaan" aktif={aktif()} pilih={pilih} />
+          <label>
+            Bagian pengelolaan
+            <select onChange={(e) => pilih(e.currentTarget.value)}>
+              <For each={menu}>{(nama) => <option selected={aktif() === nama}>{nama}</option>}</For>
+            </select>
+          </label>
+        </div>
       </Show>
       <Switch
         fallback={
@@ -141,7 +151,16 @@ export function Admin(p) {
         <Match when={aktif() === "Laporan"}>
           <section>
             <div class="ak-kepala">
-              <h2>{petugas().peran === "Petugas" ? "Penugasan saya" : "Antrean laporan"}</h2>
+              <div>
+                <h2>{petugas().peran === "Petugas" ? "Penugasan saya" : "Antrean laporan"}</h2>
+                <p>
+                  {utama || regional
+                    ? "Buka laporan untuk memeriksa isi, menugaskan petugas, atau memperbarui status."
+                    : petugas().peran === "Petugas"
+                      ? "Buka tugas untuk mengirim perkembangan dan bukti penyelesaian."
+                      : "Buka laporan untuk memeriksa komentar warga."}
+                </p>
+              </div>
               <Show when={utama || regional}>
                 <button
                   type="button"
@@ -197,13 +216,13 @@ export function Kamera(p) {
   const grup = (nama) => perangkat().filter((k) => nama === "Semua" || k.status === nama);
 
   return (
-    <div class="ak wadah ak-ruang">
+    <div class="inventaris">
       <div class="ak-kepala">
         <div>
           <a class="ak-tautan" href="/admin">
             Ruang pengelola
           </a>
-          <h1>Pemantauan CCTV</h1>
+          <h2>Inventaris kamera</h2>
         </div>
         <Redaksi {...p} jenis="kamera" berhasil={berhasil} />
       </div>

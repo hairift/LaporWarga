@@ -4,6 +4,7 @@ import ImagePlus from "lucide-solid/icons/image-plus";
 import ArrowLeft from "lucide-solid/icons/arrow-left";
 import MapPin from "lucide-solid/icons/map-pin";
 import Send from "lucide-solid/icons/send";
+import { dalamKawasan, batasLokasi } from "../kawasan";
 import { Peta } from "./Peta";
 import { tanggal } from "./Isian";
 
@@ -96,6 +97,10 @@ function Lokasi(p) {
   const [pesan, beriPesan] = createSignal("");
   const [menunggu, tunggu] = createSignal(false);
   function pilih(lat, lng) {
+    if (p.demo && !dalamKawasan(lat, lng)) {
+      p.ubah(null);
+      return beriPesan(batasLokasi);
+    }
     p.ubah([Number(lat.toFixed(6)), Number(lng.toFixed(6))]);
     beriPesan("");
   }
@@ -124,9 +129,12 @@ function Lokasi(p) {
           {menunggu() ? "Mencari…" : "Gunakan GPS"}
         </button>
       </div>
-      <small>Pilih titik di peta. Hindari menandai rumah pribadi.</small>
+      <small>
+        {p.demo ? "Pilih titik dalam kawasan demo Cirebon (500 m)." : "Pilih titik di peta."} Hindari
+        menandai rumah pribadi.
+      </small>
       <div class="lap-pilih-peta">
-        <Peta pilihan={p.titik} onPilih={pilih} />
+        <Peta batas={p.demo} pilihan={p.titik} onPilih={pilih} />
       </div>
       <small class="lap-label" role="status">
         <MapPin size={16} />
@@ -136,7 +144,13 @@ function Lokasi(p) {
         Wilayah
         <select required name="wilayah_id" value={p.awal?.wilayah_id || ""}>
           <option value="">Pilih wilayah</option>
-          <For each={p.wilayah}>{(w) => <option selected={p.awal?.wilayah_id === w.id} value={w.id}>{w.nama}</option>}</For>
+          <For each={p.wilayah}>
+            {(w) => (
+              <option selected={p.awal?.wilayah_id === w.id} value={w.id}>
+                {w.nama}
+              </option>
+            )}
+          </For>
         </select>
       </label>
       <label>
@@ -146,7 +160,7 @@ function Lokasi(p) {
           required
           minLength="5"
           maxLength="180"
-          placeholder="Contoh, depan halte Taman Lansia"
+          placeholder="Contoh, depan pos keamanan Blok A"
           value={p.awal?.lokasi || ""}
         />
       </label>
@@ -155,7 +169,19 @@ function Lokasi(p) {
 }
 
 export function Buat(p) {
-  const awal = p.data.detail?.milik && p.data.detail.status === "Draft" ? p.data.detail : null;
+  const draf = p.data.detail?.milik && p.data.detail.status === "Draft" ? p.data.detail : null;
+  const tempat = p.data.fasilitas.find((f) => f.id === p.fasilitasId);
+  const awal =
+    draf ||
+    (tempat
+      ? {
+          lat: tempat.lat,
+          lng: tempat.lng,
+          lokasi: tempat.nama + ", " + tempat.lokasi,
+          wilayah_id: tempat.wilayah_id,
+          kategori_id: p.data.kategori.find((k) => k.nama === "Fasilitas umum")?.id,
+        }
+      : null);
   const [titik, pilih] = createSignal(awal ? [Number(awal.lat), Number(awal.lng)] : null);
   const [foto, ubahFoto] = createSignal([]);
   const [galat, beriGalat] = createSignal("");
@@ -167,7 +193,7 @@ export function Buat(p) {
     try {
       const hasil = await p.kirim("buat", {
         ...nilai,
-        ...(awal ? { id: awal.id } : {}),
+        ...(draf ? { id: draf.id } : {}),
         wilayah_id: Number(nilai.wilayah_id),
         kategori_id: Number(nilai.kategori_id),
         lat: titik()[0],
@@ -188,9 +214,10 @@ export function Buat(p) {
         Ruang warga
       </a>
       <div class="lap-judul">
-        <h1>{awal ? "Lanjutkan draf" : "Buat laporan"}</h1>
+        <h1>{draf ? "Lanjutkan draf" : "Buat laporan"}</h1>
         <p>
-          <Show when={p.data.demo}>Mode demo. Laporan ini tidak dikirim ke instansi pemerintah. </Show>Ceritakan masalah di ruang publik. Hindari nama lengkap, wajah, dan nomor telepon dalam
+          <Show when={p.data.demo}>Mode demo. Laporan ini tidak dikirim ke instansi pemerintah. </Show>
+          Ceritakan masalah di ruang publik. Hindari nama lengkap, wajah, dan nomor telepon dalam
           laporan.
         </p>
       </div>
@@ -203,7 +230,7 @@ export function Buat(p) {
               <input
                 name="judul"
                 value={awal?.judul || ""}
-                placeholder="Contoh, trotoar rusak di Jalan Riau"
+                placeholder="Contoh, trotoar rusak di Blok B"
                 required
                 minLength="8"
                 maxLength="120"
@@ -214,7 +241,13 @@ export function Buat(p) {
                 Kategori
                 <select required name="kategori_id" value={awal?.kategori_id || ""}>
                   <option value="">Pilih kategori</option>
-                  <For each={p.data.kategori}>{(k) => <option selected={awal?.kategori_id === k.id} value={k.id}>{k.nama}</option>}</For>
+                  <For each={p.data.kategori}>
+                    {(k) => (
+                      <option selected={awal?.kategori_id === k.id} value={k.id}>
+                        {k.nama}
+                      </option>
+                    )}
+                  </For>
                 </select>
               </label>
               <label>
@@ -249,7 +282,13 @@ export function Buat(p) {
             <Foto sisa={3 - (awal?.gambar?.length || 0)} ubah={ubahFoto} />
           </div>
           <div class="lap-lokasi">
-            <Lokasi awal={awal} wilayah={p.data.wilayah} titik={titik()} ubah={pilih} />
+            <Lokasi
+              demo={p.data.demo}
+              awal={awal}
+              wilayah={p.data.wilayah}
+              titik={titik()}
+              ubah={pilih}
+            />
           </div>
         </div>
         <Show when={galat()}>
@@ -336,7 +375,11 @@ export function TindakLanjut(p) {
                         u.wilayah_id === l().wilayah_id)
                   )}
                 >
-                  {(u) => <option selected={l().petugas_id === u.id} value={u.id}>{u.nama}</option>}
+                  {(u) => (
+                    <option selected={l().petugas_id === u.id} value={u.id}>
+                      {u.nama}
+                    </option>
+                  )}
                 </For>
               </select>
             </label>

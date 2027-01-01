@@ -1,3 +1,4 @@
+import { dalamKawasan, batasLokasi } from "../kawasan.js";
 import { randomBytes } from "node:crypto";
 import {
   id,
@@ -30,6 +31,8 @@ async function catat(q, nomor, u, tahap, catatan, foto, bukti) {
 }
 async function buat(q, d, u, foto) {
   const { id: awal, draf, ...isi } = laporan.parse(d);
+  if (process.env.DEMO === "1" && isi.lat != null)
+    pastikan(dalamKawasan(isi.lat, isi.lng), batasLokasi, 400);
   const tahap = draf ? "Draft" : "Dikirim";
   let nomor = awal;
   if (nomor) {

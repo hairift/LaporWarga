@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { transaksi, kueri } from "./database.js";
-import { pengguna, autentikasi, batasi } from "./autentikasi.js";
+import { partisipasi } from "./lingkungan.js";
+import { demoCepat, pengguna, autentikasi, batasi } from "./autentikasi.js";
 import { laporkan } from "./pelaporan.js";
 import { kelola } from "./pengelolaan.js";
 import { baca, dariLaporan } from "./repositori.js";
@@ -22,17 +23,37 @@ async function tulis(r, u, foto) {
     aksi = form.get("aksi"),
     d = JSON.parse(form.get("data"));
   pastikan(typeof aksi === "string" && d && typeof d === "object");
+  if (aksi === "demo") {
+    pastikan(
+      demoCepat() &&
+        ["warga", "admin"].includes(d.peran) &&
+        new URL(r.url).host === new URL(process.env.APP_ORIGIN).host
+    );
+    await batasi("demo:" + d.peran, 40);
+  }
   const tamu = ["masuk", "daftar"].includes(aksi);
-  pastikan(tamu || u, "Silakan masuk kembali.", 401);
+  pastikan(tamu || aksi === "demo" || u, "Silakan masuk kembali.", 401);
   if (tamu) await batasi("login:" + email.parse(d.email), 7);
   await batasi(
-    tamu ? "tamu:" + (process.env.VERCEL ? r.headers.get("x-real-ip") : "lokal") : "akun:" + u.id,
+    tamu || aksi === "demo"
+      ? "tamu:" + (process.env.VERCEL ? r.headers.get("x-real-ip") : "lokal")
+      : "akun:" + u.id,
     tamu ? 60 : 90
   );
   if (["buat", "status"].includes(aksi)) await unggah(form.getAll("foto"), foto);
   const hasil = await transaksi(async (q) => {
     let hasil;
-    if (["masuk", "daftar", "keluar", "profil", "sandi"].includes(aksi))
+    if (aksi === "demo")
+      hasil = await autentikasi(
+        q,
+        "masuk",
+        { email: d.peran + "@example.test", sandi: process.env.DEMO_PASSWORD },
+        u,
+        r
+      );
+    else if (["agenda", "ikut", "jajak", "pilih", "tutup", "baca"].includes(aksi))
+      hasil = await partisipasi(q, aksi, d, u);
+    else if (["masuk", "daftar", "keluar", "profil", "sandi"].includes(aksi))
       hasil = await autentikasi(q, aksi, d, u, r);
     else if (["kelola", "peran"].includes(aksi)) hasil = await kelola(q, aksi, d, u);
     else hasil = await laporkan(q, aksi, d, u, foto);

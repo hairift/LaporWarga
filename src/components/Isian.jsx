@@ -5,27 +5,42 @@ import EyeOff from "lucide-solid/icons/eye-off";
 export function Isian(p) {
   const [pesan, ubahPesan] = createSignal("");
   const [menunggu, tunggu] = createSignal(false);
+  const [masalah, laporkan] = createSignal("");
 
   async function simpan(peristiwa) {
     peristiwa.preventDefault();
     if (menunggu() || p.sibuk) return;
     const nilai = Object.fromEntries(new FormData(peristiwa.currentTarget));
     ubahPesan("");
+    laporkan("");
     tunggu(true);
     try {
       const hasil = await p.simpan(nilai);
       if (p.pesan) ubahPesan(p.pesan);
       p.selesai?.(hasil);
     } catch (galat) {
-      if (p.dalamDialog) ubahPesan(galat.message);
+      laporkan(galat.message || "Data belum tersimpan. Coba lagi.");
     } finally {
       tunggu(false);
     }
   }
 
   return (
-    <form class="ak-isian" onSubmit={simpan} onInput={() => ubahPesan("")}>
+    <form
+      class="ak-isian"
+      aria-busy={menunggu()}
+      onSubmit={simpan}
+      onInput={() => {
+        ubahPesan("");
+        laporkan("");
+      }}
+    >
       {p.children}
+      <Show when={masalah()}>
+        <p class="ak-galat" role="alert">
+          {masalah()}
+        </p>
+      </Show>
       <button class="tombol" disabled={p.sibuk || menunggu()} type="submit">
         {menunggu() ? "Memproses..." : p.tombol}
       </button>

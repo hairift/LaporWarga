@@ -1,3 +1,4 @@
+import { dalamKawasan, batasLokasi } from "../kawasan.js";
 import { z } from "zod";
 import { pastikan, id, nama, teks, titik, pengelola, admin } from "./validasi.js";
 const jenisData = {
@@ -35,6 +36,8 @@ export async function kelola(q, aksi, d, u) {
   pastikan(Object.hasOwn(jenisData, d.jenis));
   const [tabel, skema] = jenisData[d.jenis],
     nilai = skema.parse(d);
+  if (process.env.DEMO === "1" && nilai.lat != null)
+    pastikan(dalamKawasan(nilai.lat, nilai.lng), batasLokasi, 400);
   pastikan(pengelola(u, nilai.wilayah_id));
   let nomor = id.nullish().parse(d.id);
   if (nomor) {

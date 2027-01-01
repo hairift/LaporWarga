@@ -42,6 +42,8 @@ function Penyaring(p) {
 
   onMount(() => {
     const parameter = new URLSearchParams(location.search);
+    if (p.peta && ["CCTV", "Fasilitas"].includes(parameter.get("lapisan")))
+      pilihLapisan(parameter.get("lapisan"));
     cari(parameter.get("q") || "");
     const id = parameter.get("kategori");
     if (p.data.kategori.some((k) => String(k.id) === id)) pilihKategori(id);

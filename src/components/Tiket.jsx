@@ -6,6 +6,7 @@ import { Pilihan, tanggal } from "./Isian";
 const antrean = {
   Semua: () => true,
   Masuk: (l) => ["Dikirim", "Menunggu verifikasi", "Dibuka kembali"].includes(l.status),
+  Mendesak: (l) => l.urgensi === "Tinggi" && !["Ditolak", "Selesai"].includes(l.status),
   Diproses: (l) => l.status === "Diproses",
   Selesai: (l) => l.status === "Selesai",
   Draf: (l) => l.status === "Draft",
@@ -16,7 +17,7 @@ export function Tiket(p) {
   const [kueri, cari] = createSignal("");
   const [batas, tambah] = createSignal(8);
   const daftar = p.pengelola
-    ? ["Semua", "Masuk", "Diproses", "Selesai"]
+    ? ["Semua", "Mendesak", "Masuk", "Diproses", "Selesai"]
     : ["Semua", "Diproses", "Selesai", "Draf", "Disimpan"];
   const grup = (nama) => (nama === "Disimpan" ? p.disimpan : p.laporan.filter(antrean[nama]));
   const hasil = createMemo(() =>
@@ -30,16 +31,35 @@ export function Tiket(p) {
 
   return (
     <>
-      <Pilihan
-        label="Tampilkan laporan"
-        daftar={daftar}
-        jumlah={(nama) => grup(nama).length}
-        aktif={pilihan()}
-        pilih={(nama) => {
-          pilih(nama);
-          tambah(8);
-        }}
-      />
+      <Show when={!p.ringkas}>
+        <label class="ak-saring-kecil">
+          Tampilkan laporan
+          <select
+            onChange={(e) => {
+              pilih(e.currentTarget.value);
+              tambah(8);
+            }}
+          >
+            <For each={daftar}>
+              {(nama) => (
+                <option value={nama} selected={pilihan() === nama}>
+                  {nama} ({grup(nama).length})
+                </option>
+              )}
+            </For>
+          </select>
+        </label>
+        <Pilihan
+          label="Tampilkan laporan"
+          daftar={daftar}
+          jumlah={(nama) => grup(nama).length}
+          aktif={pilihan()}
+          pilih={(nama) => {
+            pilih(nama);
+            tambah(8);
+          }}
+        />
+      </Show>
       <Show when={p.pengelola}>
         <div class="ak-cari">
           <Search size={18} />
@@ -74,16 +94,21 @@ export function Tiket(p) {
             </Show>
             <div>
               <small>
-                {l.tiket} · {tanggal(l.waktu)}
+                {l.kategori} · {l.wilayah}
               </small>
               <strong>{l.judul}</strong>
               <small>
-                {l.kategori} · {l.wilayah}
+                {l.tiket} · {tanggal(l.waktu)}
               </small>
             </div>
-            <span class="ak-status" data-status={l.status}>
-              {l.status === "Draft" ? "Draf" : l.status}
-            </span>
+            <div class="ak-penanda">
+              <span class="ak-status" data-status={l.status}>
+                {l.status === "Draft" ? "Draf" : l.status}
+              </span>
+              <Show when={p.pengelola && antrean.Mendesak(l)}>
+                <small>Prioritas tinggi</small>
+              </Show>
+            </div>
             <ChevronRight size={18} />
           </a>
         )}

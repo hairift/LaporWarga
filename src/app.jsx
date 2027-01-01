@@ -13,7 +13,8 @@ const halaman = {
   "/warga": akun("Warga"),
   "/profil": akun("Profil"),
   "/admin": akun("Admin"),
-  "/cctv": akun("Kamera"),
+  "/cctv": lazy(() => import("./components/Pantau")),
+  "/lingkungan": lazy(() => import("./components/Lingkungan")),
   "/laporan": laporan("DaftarLaporan"),
   "/peta": laporan("Lingkungan"),
   "/detail": laporan("Detail"),
@@ -86,7 +87,7 @@ export default function App() {
   }
   function isi() {
     const u = untrack(data).pengguna;
-    if (["/buat", "/profil", "/warga", "/admin", "/cctv"].includes(jalur) && !u) {
+    if (["/lingkungan", "/buat", "/profil", "/warga", "/admin", "/cctv"].includes(jalur) && !u) {
       const tujuan = "/masuk?lanjut=" + encodeURIComponent(jalur + alamat.search);
       if (!import.meta.env.SSR) location.replace(tujuan);
       return (
@@ -97,10 +98,18 @@ export default function App() {
     }
     if (
       (jalur === "/admin" && u.peran === "Warga") ||
-      (jalur === "/cctv" && !["wilayah", "semua"].includes(u.hak))
+      (jalur === "/cctv" && !data().demo && !["wilayah", "semua"].includes(u.hak))
     )
       return <Hilang />;
-    return <Dynamic component={halaman[jalur] || Hilang} data={data()} kirim={kirim} sibuk={sibuk()} />;
+    return (
+      <Dynamic
+        component={halaman[jalur] || Hilang}
+        data={data()}
+        fasilitasId={Number(alamat.searchParams.get("fasilitas"))}
+        kirim={kirim}
+        sibuk={sibuk()}
+      />
+    );
   }
   return (
     <Suspense fallback={<Menunggu />}>
@@ -113,8 +122,8 @@ export default function App() {
             </div>
           }
         >
-          <Bingkai data={data()}>
-            <Show when={pesan()}>
+          <Bingkai data={data()} kirim={kirim} sibuk={sibuk()}>
+            <Show when={pesan() && !["/masuk", "/daftar"].includes(jalur)}>
               <button class="lw-kesalahan" role="alert" onClick={() => ubahPesan("")}>
                 {pesan()} ×
               </button>

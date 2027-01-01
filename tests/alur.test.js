@@ -57,16 +57,45 @@ test("Alur tiket lintas peran pada basis data uji", async (t) => {
     wilayah = await masuk("wilayah"),
     moderator = await masuk("moderator");
   const data = await lihat(warga);
+  Object.assign(process.env, { HOST: "127.0.0.1", DEMO_CEPAT: "0" });
+  await kirim("", "demo", { peran: "admin" }, 403);
+  process.env.DEMO_CEPAT = "1";
+  await kirim("", "demo", { peran: "petugas" }, 403);
+  const cepat = await kirim("", "demo", { peran: "warga" });
+  assert.equal((await lihat(cepat.cookie)).pengguna.peran, "Warga");
+  assert.equal(data.kamera.filter((k) => k.video).length, 2);
+  const acara = {
+    nama: "Bersih taman",
+    lokasi: "Blok A",
+    waktu: new Date(Date.now() + 86400000).toISOString(),
+  };
+  await kirim(warga, "agenda", acara, 403);
+  const a = await kirim(admin, "agenda", acara);
+  for (const ikut of [true, true, false]) {
+    await kirim(warga, "ikut", { id: a.id, ikut });
+    assert.equal((await lihat(warga)).agenda.find((x) => x.id === a.id).jumlah, Number(ikut));
+  }
+  const j = await kirim(admin, "jajak", { nama: "Pilih hari", opsi: ["Sabtu", "Minggu"] });
+  await kirim(warga, "pilih", { id: j.id, pilihan: 2 }, 400);
+  for (const pilihan of [0, 1]) await kirim(warga, "pilih", { id: j.id, pilihan });
+  assert.deepEqual((await lihat(warga)).jajak.find((x) => x.id === j.id).hasil, [0, 1]);
+  await kirim(warga, "tutup", { id: j.id }, 403);
+  await kirim(admin, "tutup", { id: j.id });
+  await kirim(warga, "pilih", { id: j.id, pilihan: 0 }, 409);
+  await kirim(cepat.cookie, "baca", {});
+  assert.ok((await lihat(cepat.cookie)).notifikasi.every((n) => n.dibaca));
+
   const isi = {
-    judul: "Trotoar dekat halte rusak",
-    isi: "Ubin terlepas dekat pintu halte sisi timur.",
-    lat: -6.91,
-    lng: 107.6,
-    wilayah_id: data.wilayah.find((w) => w.nama === "Cicendo").id,
+    judul: "Trotoar dekat taman rusak",
+    isi: "Ubin terlepas dekat pintu taman sisi timur.",
+    lat: -6.753,
+    lng: 108.525,
+    wilayah_id: data.wilayah.find((w) => w.nama === "Blok D").id,
     kategori_id: data.kategori[0].id,
-    lokasi: "Jalan Pajajaran",
+    lokasi: "Jalan Blok D",
     urgensi: "Sedang",
   };
+  await kirim(warga, "buat", { ...isi, lat: 0, lng: 0 }, 400);
   const foto = new File([await readFile("public/demo/demo-3.webp")], "uji.webp", { type: "image/webp" });
   await kirim(warga, "buat", isi, 400, [new File(["salah"], "salah.png", { type: "image/png" })]);
   const { id } = await kirim(warga, "buat", { ...isi, draf: true }, 200, [foto, foto]);

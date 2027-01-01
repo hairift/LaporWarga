@@ -10,6 +10,7 @@ import MapPin from "lucide-solid/icons/map-pin";
 import Menu from "lucide-solid/icons/menu";
 import Search from "lucide-solid/icons/search";
 import UserRound from "lucide-solid/icons/user-round";
+import LogOut from "lucide-solid/icons/log-out";
 import Wrench from "lucide-solid/icons/wrench";
 import X from "lucide-solid/icons/x";
 import { Peta } from "./Peta";
@@ -38,6 +39,26 @@ export function Bingkai(p) {
   const [alamat, ubahAlamat] = createSignal("");
   onMount(() => ubahAlamat(location.pathname));
   const pengguna = () => p.data.pengguna;
+  const menu = createMemo(() => {
+    const akun = pengguna();
+    if (!akun) return navigasi;
+    const tujuan = [
+      ["/warga", "Ruang saya"],
+      ["/laporan", "Laporan"],
+      ["/peta", "Peta"],
+      ["/lingkungan", "Lingkungan"],
+    ];
+    if (akun.peran !== "Warga") tujuan.unshift(["/admin", "Kelola"]);
+    if (p.data.demo || ["wilayah", "semua"].includes(akun.hak)) tujuan.push(["/cctv", "CCTV"]);
+    return tujuan;
+  });
+
+  async function keluar() {
+    await p.kirim("keluar", {}).then(
+      () => location.replace("/masuk"),
+      () => {}
+    );
+  }
 
   function tutup() {
     ubahMenu(false);
@@ -68,8 +89,12 @@ export function Bingkai(p) {
               <X />
             </Show>
           </button>
-          <nav classList={{ "lw-buka": buka() }} aria-label="Menu utama" id="menu-utama">
-            <For each={navigasi}>
+          <nav
+            classList={{ "lw-buka": buka(), "lw-ruang": !!pengguna() }}
+            aria-label="Menu utama"
+            id="menu-utama"
+          >
+            <For each={menu()}>
               {([url, teks]) => (
                 <a aria-current={alamat() === url ? "page" : undefined} href={url}>
                   {teks}
@@ -89,15 +114,16 @@ export function Bingkai(p) {
                 </>
               }
             >
-              <Show when={pengguna().peran !== "Warga"}>
-                <a class="lw-kelola" href="/admin">
-                  Kelola
+              <div class="lw-sesi">
+                <a href="/profil" aria-label="Profil dan pengaturan akun" title="Pengaturan akun">
+                  <UserRound size={20} />
+                  <span>{pengguna().nama.split(" ")[0]}</span>
                 </a>
-              </Show>
-              <a class="tombol" href="/warga">
-                <UserRound size={17} />
-                Ruang saya
-              </a>
+                <button type="button" onClick={keluar} disabled={p.sibuk}>
+                  <LogOut size={18} />
+                  Keluar
+                </button>
+              </div>
             </Show>
           </div>
         </div>
@@ -118,7 +144,7 @@ export function Bingkai(p) {
           <div class="lw-baris">
             <small>© 2027 Muhammad Arif Triyana. Seluruh hak dilindungi.</small>
             <Show when={p.data.demo}>
-              <small>Mode demo. Data contoh digunakan untuk simulasi.</small>
+              <small>Mode demo · Perumahan Cirebon</small>
             </Show>
           </div>
         </div>
@@ -142,8 +168,8 @@ function Sampul(p) {
         width="1536"
         height="1024"
         fetchpriority="high"
-        src="/brand/bandung.webp"
-        alt="Warga bersepeda dan angkot hijau melintas di jalan Bandung"
+        src="/brand/cirebon.webp"
+        alt="Warga bersepeda di Perumahan Cirebon dengan Gunung Ciremai di kejauhan"
       />
       <div class="wadah">
         <h1>
@@ -162,7 +188,7 @@ function Sampul(p) {
             </em>
           </span>
         </h1>
-        <p>Laporkan masalah di lingkunganmu dan pantau langsung tindak lanjutnya sampai selesai.</p>
+        <p>Laporkan masalah di Perumahan Cirebon dan pantau tindak lanjut pengelola sampai selesai.</p>
         <div class="lw-aksi">
           <a class="tombol" href={p.data.pengguna ? "/buat" : "/masuk?lanjut=/buat"}>
             <FilePenLine size={20} /> Buat Laporan
@@ -299,7 +325,7 @@ function Pertanyaan() {
   const daftar = [
     [
       "Apa saja yang bisa saya laporkan?",
-      "Kamu bisa melaporkan masalah di ruang publik, seperti jalan berlubang, lampu jalan mati, saluran tersumbat atau tumpukan sampah.",
+      "Kamu bisa melaporkan jalan berlubang, lampu taman mati, saluran tersumbat atau sampah yang menumpuk di area bersama. Cantumkan nama blok dan patokan umum tanpa menyebut nomor rumah.",
     ],
     [
       "Apakah saya perlu membuat akun?",
@@ -360,7 +386,7 @@ export function Beranda(p) {
             <h2>Pengumuman</h2>
             <For
               each={p.data.pengumuman.slice(0, 3)}
-              fallback={<p>Belum ada pengumuman dari pengelola wilayah.</p>}
+              fallback={<p>Belum ada pengumuman dari pengelola perumahan.</p>}
             >
               {(item) => (
                 <article>
@@ -420,13 +446,23 @@ export function Bantuan(p) {
 export function Tentang(p) {
   return (
     <div class="wadah halaman lw-info">
-      <h1>Tentang LaporWarga</h1>
+      <div class="lw-identitas">
+        <img src="/brand/ikon.svg" width="72" height="72" alt="" />
+        <div>
+          <h1>Tentang LaporWarga</h1>
+          <p>Versi {__VERSI__} · Perumahan Cirebon</p>
+        </div>
+      </div>
       <p>
-        LaporWarga adalah platform karya Muhammad Arif Triyana yang membantu warga menyampaikan masalah
-        lingkungan dan mengikuti penanganannya lewat satu nomor tiket.
+        LaporWarga membantu warga Perumahan Cirebon melaporkan masalah di area bersama dan mengikuti
+        penanganannya lewat nomor tiket. Warga juga dapat mengikuti kegiatan bersama, memilih prioritas
+        perbaikan dan menemukan fasilitas terdekat.
       </p>
       <Show when={p.data.demo}>
-        <p>Versi ini memakai data simulasi. Laporan di sini tidak diteruskan ke instansi pemerintah.</p>
+        <p>
+          Versi ini memakai data simulasi. Laporan tidak diteruskan ke pengelola perumahan sungguhan.
+          Tayangan CCTV berupa animasi, tanpa rekaman aktivitas warga.
+        </p>
       </Show>
       <div class="lw-dua">
         <CaraKerja data={p.data} />
@@ -450,6 +486,19 @@ export function Tentang(p) {
           </a>
         </section>
       </div>
+      <section class="lw-kredit" id="lisensi">
+        <div>
+          <h2>Pencipta dan lisensi</h2>
+          <p>© 2027 Muhammad Arif Triyana. Seluruh hak dilindungi.</p>
+          <p>
+            LaporWarga merupakan perangkat lunak proprietari. Penggunaan dan distribusi karya asli
+            memerlukan izin tertulis dari pemilik. Komponen pihak ketiga mengikuti lisensi masing-masing.
+          </p>
+        </div>
+        <a class="lw-tautan" href="https://github.com/hairift/LaporWarga/blob/main/LICENSE">
+          Baca lisensi <ArrowUpRight size={18} />
+        </a>
+      </section>
     </div>
   );
 }
