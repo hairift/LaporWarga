@@ -1,0 +1,14 @@
+node_modules
+.env*
+!.env.example
+.output
+.vinxi
+.vercel
+.vite
+.solid
+dist
+.lokal
+*.log
+.kaji
+.nitro
+.vite-temp
