@@ -1,0 +1,2 @@
+import {createHandler,StartServer} from '@solidjs/start/server'
+export default createHandler(()=><StartServer document={p=><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="icon" href="/brand/favicon.svg"/><title>LaporWarga | Layanan laporan lingkungan</title>{p.assets}</head><body><div id="app">{p.children}</div>{p.scripts}</body></html>}/>)
