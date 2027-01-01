@@ -1,0 +1,9 @@
+.lokal
+.env*
+docs
+tests
+database
+.git
+*.log
+.output
+node_modules

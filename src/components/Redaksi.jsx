@@ -9,13 +9,21 @@ const peran = ["Warga", "Petugas", "Moderator", "Administrator wilayah", "Super 
 export const keadaan = ["Online", "Offline", "Pemeliharaan"];
 
 function PemilihWilayah(p) {
-  const pilihan = () => p.data.pengguna.peran === "Administrator wilayah"
-    ? p.data.wilayah.filter(w => w.id === p.data.pengguna.wilayah_id)
-    : p.data.wilayah;
+  const pilihan = () =>
+    p.data.pengguna.peran === "Administrator wilayah"
+      ? p.data.wilayah.filter((w) => w.id === p.data.pengguna.wilayah_id)
+      : p.data.wilayah;
   return (
-    <label>Wilayah
+    <label>
+      Wilayah
       <select name="wilayah_id" required>
-        <For each={pilihan()}>{w => <option value={w.id} selected={w.id === p.nilai}>{w.nama}</option>}</For>
+        <For each={pilihan()}>
+          {(w) => (
+            <option value={w.id} selected={w.id === p.nilai}>
+              {w.nama}
+            </option>
+          )}
+        </For>
       </select>
     </label>
   );
@@ -26,9 +34,10 @@ function Hak(p) {
   return (
     <>
       <p>{p.item.nama}</p>
-      <label>Peran
-        <select name="peran" required onChange={e => pilih(e.currentTarget.value)}>
-          <For each={peran}>{nama => <option selected={nama === pilihan()}>{nama}</option>}</For>
+      <label>
+        Peran
+        <select name="peran" required onChange={(e) => pilih(e.currentTarget.value)}>
+          <For each={peran}>{(nama) => <option selected={nama === pilihan()}>{nama}</option>}</For>
         </select>
       </label>
       <Show when={["Administrator wilayah", "Petugas"].includes(pilihan())}>
@@ -43,32 +52,75 @@ function Referensi(p) {
   const tempat = ["fasilitas", "kamera"].includes(p.jenis);
   return (
     <>
-      <label>{p.jenis === "pengumuman" ? "Judul" : "Nama " + p.jenis}
+      <label>
+        {p.jenis === "pengumuman" ? "Judul" : "Nama " + p.jenis}
         <input required name="nama" minlength="2" maxlength="90" value={entri.nama ?? ""} />
       </label>
       <Show when={tempat || p.jenis === "pengumuman"}>
         <PemilihWilayah data={p.data} nilai={entri.wilayah_id} />
       </Show>
       <Show when={p.jenis === "pengumuman"}>
-        <label>Isi pengumuman<textarea required name="isi" rows="4" minlength="5" maxlength="1500" value={entri.isi ?? ""} /></label>
+        <label>
+          Isi pengumuman
+          <textarea
+            required
+            name="isi"
+            rows="4"
+            minlength="5"
+            maxlength="1500"
+            value={entri.isi ?? ""}
+          />
+        </label>
       </Show>
       <Show when={tempat}>
-        <label>Lokasi<input required name="lokasi" minlength="5" maxlength="180" value={entri.lokasi ?? ""} /></label>
+        <label>
+          Lokasi
+          <input required name="lokasi" minlength="5" maxlength="180" value={entri.lokasi ?? ""} />
+        </label>
         <div class="ak-koordinat">
-          <label>Lintang<input name="lat" type="number" step="any" min="-90" max="90" required value={entri.lat ?? ""} /></label>
-          <label>Bujur<input name="lng" type="number" step="any" min="-180" max="180" required value={entri.lng ?? ""} /></label>
+          <label>
+            Lintang
+            <input
+              name="lat"
+              type="number"
+              step="any"
+              min="-90"
+              max="90"
+              required
+              value={entri.lat ?? ""}
+            />
+          </label>
+          <label>
+            Bujur
+            <input
+              name="lng"
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+              required
+              value={entri.lng ?? ""}
+            />
+          </label>
         </div>
       </Show>
       <Show when={p.jenis === "kamera"}>
-        <label>Status perangkat
+        <label>
+          Status perangkat
           <select name="status">
-            <For each={keadaan}>{nama => <option selected={nama === (entri.status || "Offline")}>{nama}</option>}</For>
+            <For each={keadaan}>
+              {(nama) => <option selected={nama === (entri.status || "Offline")}>{nama}</option>}
+            </For>
           </select>
         </label>
-        <label>Catatan pemeliharaan
+        <label>
+          Catatan pemeliharaan
           <textarea name="catatan" rows="2" maxlength="400" value={entri.catatan ?? ""} />
         </label>
-        <label class="ak-cek"><input name="publik" type="checkbox" checked={!!entri.publik} />Tampilkan lokasi di peta publik</label>
+        <label class="ak-cek">
+          <input name="publik" type="checkbox" checked={!!entri.publik} />
+          Tampilkan lokasi di peta publik
+        </label>
         <small>Hanya tandai lokasi yang diizinkan. Jangan masukkan alamat siaran atau kata sandi.</small>
       </Show>
     </>
@@ -91,18 +143,45 @@ export function Redaksi(p) {
   }
   return (
     <Dialog open={buka()} onOpenChange={tampil}>
-      <Dialog.Trigger class={p.item ? "ak-ubah" : "tombol"} aria-label={p.item ? judul + " " + p.item.nama : judul}>
-        <Show when={p.item} fallback={<><Plus size={17} />{judul}</>}><Pencil size={17} />Ubah</Show>
+      <Dialog.Trigger
+        class={p.item ? "ak-ubah" : "tombol"}
+        aria-label={p.item ? judul + " " + p.item.nama : judul}
+      >
+        <Show
+          when={p.item}
+          fallback={
+            <>
+              <Plus size={17} />
+              {judul}
+            </>
+          }
+        >
+          <Pencil size={17} />
+          Ubah
+        </Show>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay class="ak-latar" />
         <Dialog.Content class="ak ak-dialog">
           <div class="ak-kepala">
             <Dialog.Title>{judul}</Dialog.Title>
-            <Dialog.CloseButton aria-label="Tutup formulir"><X size={21} /></Dialog.CloseButton>
+            <Dialog.CloseButton aria-label="Tutup formulir">
+              <X size={21} />
+            </Dialog.CloseButton>
           </div>
-          <Isian dalamDialog tombol="Simpan" sibuk={p.sibuk} simpan={simpan} selesai={() => { tampil(false); p.berhasil?.(); }}>
-            <Show when={akun} fallback={<Referensi {...p} />}><Hak {...p} /></Show>
+          <Isian
+            dalamDialog
+            tombol="Simpan"
+            sibuk={p.sibuk}
+            simpan={simpan}
+            selesai={() => {
+              tampil(false);
+              p.berhasil?.();
+            }}
+          >
+            <Show when={akun} fallback={<Referensi {...p} />}>
+              <Hak {...p} />
+            </Show>
           </Isian>
         </Dialog.Content>
       </Dialog.Portal>

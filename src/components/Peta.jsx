@@ -11,7 +11,8 @@ function isiPenanda(titik) {
   judul.textContent = titik.judul || titik.nama;
   const keterangan = document.createElement("span");
   keterangan.textContent = [titik.lokasi, titik.status, titik.simulasi ? "Simulasi" : ""]
-    .filter(Boolean).join(" · ");
+    .filter(Boolean)
+    .join(" · ");
   isi.append(judul, keterangan);
   if (titik.judul) {
     const tautan = document.createElement("a");
@@ -27,7 +28,7 @@ function ikon(L, jenis) {
     className: "penanda-warga " + jenis,
     iconSize: [28, 28],
     iconAnchor: [14, 30],
-    popupAnchor: [0, -30]
+    popupAnchor: [0, -30],
   });
 }
 
@@ -42,19 +43,24 @@ export function Peta(p) {
       if (batal) return;
       const L = modul.default || modul;
       peta = L.map(bidang, {
-        scrollWheelZoom: false, zoomControl: false,
-        attributionControl: false, maxZoom: 19, minZoom: 2
+        scrollWheelZoom: false,
+        zoomControl: false,
+        attributionControl: false,
+        maxZoom: 19,
+        minZoom: 2,
       }).setView(bandung, 13);
       L.control.zoom({ zoomInTitle: "Perbesar", zoomOutTitle: "Perkecil" }).addTo(peta);
       L.control.attribution({ prefix: false }).addTo(peta);
       L.tileLayer(import.meta.env.VITE_URL_PETA || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19
-      }).on("tileerror", () => aturPesan("Peta dasar gagal dimuat. Periksa koneksi dan muat ulang."))
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      })
+        .on("tileerror", () => aturPesan("Peta dasar gagal dimuat. Periksa koneksi dan muat ulang."))
         .addTo(peta);
       pengamat = new ResizeObserver(() => peta.invalidateSize());
       pengamat.observe(bidang);
-      if (p.onPilih) peta.on("click", ({latlng}) => p.onPilih(latlng.lat, latlng.wrap().lng));
+      if (p.onPilih) peta.on("click", ({ latlng }) => p.onPilih(latlng.lat, latlng.wrap().lng));
       aturMesin(() => L);
       aturPesan("");
     } catch {
@@ -78,8 +84,13 @@ export function Peta(p) {
       const jenis = titik.judul ? "laporan" : titik.status ? "kamera" : "fasilitas";
       const nama = titik.judul || titik.nama;
       const penanda = L.marker([Number(titik.lat), Number(titik.lng)], {
-        title: nama, alt: nama, icon: ikon(L, jenis), riseOnHover: true
-      }).bindPopup(() => isiPenanda(titik)).addTo(lapisan);
+        title: nama,
+        alt: nama,
+        icon: ikon(L, jenis),
+        riseOnHover: true,
+      })
+        .bindPopup(() => isiPenanda(titik))
+        .addTo(lapisan);
       penanda.getElement()?.setAttribute("aria-label", nama);
     }
     const batas = lapisan.getBounds();
@@ -91,9 +102,11 @@ export function Peta(p) {
     const L = mesin();
     if (!pilihan || !L) return;
     const titik = L.marker(pilihan, {
-      icon: ikon(L, "laporan"), title: "Titik laporan", keyboard: false
+      icon: ikon(L, "laporan"),
+      title: "Titik laporan",
+      keyboard: false,
     }).addTo(peta);
-    peta.setView(pilihan, Math.max(15, peta.getZoom()), {animate:false});
+    peta.setView(pilihan, Math.max(15, peta.getZoom()), { animate: false });
     onCleanup(() => titik.remove());
   });
 
@@ -101,19 +114,36 @@ export function Peta(p) {
     const fokus = p.fokus;
     if (!mesin() || !fokus) return;
     const posisi = [Number(fokus.lat), Number(fokus.lng)];
-    peta.setView(posisi, 17, {animate:false});
-    peta.openPopup(isiPenanda(fokus), posisi, {offset: [0, -28]});
+    peta.setView(posisi, 17, { animate: false });
+    peta.openPopup(isiPenanda(fokus), posisi, { offset: [0, -28] });
     onCleanup(() => peta.closePopup());
   });
 
-  return <div class="peta-warga">
-    <div ref={bidang} class="bidang-warga" role="region" aria-label={p.onPilih ? "Pilih titik kejadian" : "Peta lingkungan"} />
-    <Show when={pesan()}><span class="pesan-peta" role="status">{pesan()}</span></Show>
-    <Show when={p.onPilih && mesin()}>
-      <button type="button" class="pusat-peta" onClick={() => {
-        const pusat = peta.getCenter().wrap();
-        p.onPilih(pusat.lat, pusat.lng);
-      }}>Pilih tengah peta</button>
-    </Show>
-  </div>;
+  return (
+    <div class="peta-warga">
+      <div
+        ref={bidang}
+        class="bidang-warga"
+        role="region"
+        aria-label={p.onPilih ? "Pilih titik kejadian" : "Peta lingkungan"}
+      />
+      <Show when={pesan()}>
+        <span class="pesan-peta" role="status">
+          {pesan()}
+        </span>
+      </Show>
+      <Show when={p.onPilih && mesin()}>
+        <button
+          type="button"
+          class="pusat-peta"
+          onClick={() => {
+            const pusat = peta.getCenter().wrap();
+            p.onPilih(pusat.lat, pusat.lng);
+          }}
+        >
+          Pilih tengah peta
+        </button>
+      </Show>
+    </div>
+  );
 }
